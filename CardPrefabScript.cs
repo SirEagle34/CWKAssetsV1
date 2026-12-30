@@ -1797,7 +1797,7 @@ public class CardPrefabScript : UIStreamingGridListItem
 		PlayerState opponentState = Singleton<DWGame>.Instance.CurrentBoardState.GetPlayerState(PlayerType.Opponent);
 		bool pushBlocked = mCard != null && mCard.PushRequiresTwoCreatures &&
 			(playerState == null || opponentState == null || playerState.GetCreatureCount() < 2 || opponentState.GetCreatureCount() < 2);
-		bool flag = (mCard != null && ((mCard.ShapeShift && !ShapeShiftCinematic.CanShiftNow(mCard)) || (mCard.Clone && !CloneCinematic.CanCloneNow(mCard)) || ((mCard.Graveyard || mCard.RandomGraveyard) && !GraveyardCinematic.AnyFallen()) || pushBlocked || CardBlocklist.IsBlocked(mCard))) || (Mode == CardMode.Opponent && Passive_FrostcrownAvalancheetah.IsHandFrozen(Singleton<DWGame>.Instance.CurrentBoardState.GetPlayerState(PlayerType.Opponent)));
+		bool flag = (Mode == CardMode.Hand && mCard != null && ((mCard.ShapeShift && !ShapeShiftCinematic.CanShiftNow(mCard)) || (mCard.Clone && !CloneCinematic.CanCloneNow(mCard)) || ((mCard.Graveyard || mCard.RandomGraveyard) && !GraveyardCinematic.AnyFallen()) || pushBlocked || CardBlocklist.IsBlocked(mCard))) || (Mode == CardMode.Opponent && Passive_FrostcrownAvalancheetah.IsHandFrozen(Singleton<DWGame>.Instance.CurrentBoardState.GetPlayerState(PlayerType.Opponent)));
 		if (flag == mShapeShiftDimmed)
 		{
 			return;
