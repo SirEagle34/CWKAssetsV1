@@ -1754,7 +1754,7 @@ public class CreatureState
 		{
 			recipient = Owner.Opponent;
 		}
-		if (recipient == null ||
+		if (recipient == null || Passive_FrostcrownAvalancheetah.IsDrawBlocked(recipient) ||
 			(!initialDraw && DetachedSingleton<CustomAIManager>.Instance.CheckNoCardDrawForPlayer(recipient.Type)))
 		{
 			return;
