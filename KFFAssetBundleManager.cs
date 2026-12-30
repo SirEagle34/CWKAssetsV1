@@ -34,6 +34,19 @@ public class KFFAssetBundleManager : Singleton<KFFAssetBundleManager>
 
 	private static Dictionary<string, AssetBundle> assetBundleDict = new Dictionary<string, AssetBundle>();
 
+	private static Dictionary<string, string> scenePathDict = new Dictionary<string, string>();
+
+	public string GetScenePath(string sceneName)
+	{
+		if (string.IsNullOrEmpty(sceneName))
+			return null;
+
+		string key = Path.GetFileNameWithoutExtension(sceneName).ToLowerInvariant();
+		string path;
+		return scenePathDict.TryGetValue(key, out path) ? path : null;
+	}
+
+
 	private static readonly HashSet<string> loadingBundles = new HashSet<string>();
 
 	private UnityWebRequest activeRequest;
