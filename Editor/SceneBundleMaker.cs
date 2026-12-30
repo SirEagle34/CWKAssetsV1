@@ -18,10 +18,12 @@ public static class SceneBundleMaker
     // Startup and bootstrap/navigation scenes must stay in the player (Build Settings).
     private static readonly string[] PlayerOnlySceneNames =
     {
+        "Init",
         "StartupScene",
         "BootVideoScene",
         "AssetBundleDownloadScene",
-        "ChooseGame"
+        "ChooseGame",
+        "AppReloadScene"
     };
 
     private static readonly string[] SceneNames =
@@ -31,7 +33,6 @@ public static class SceneBundleMaker
         "BattleScene",
         "ClanBattleScene",
         "ConnectScene",
-        "AppReloadScene",
         "login",
 
         "CWK_002_LoadingScreen",
@@ -108,6 +109,37 @@ public static class SceneBundleMaker
             }
         }
 
+        // Ensure all player-only bootstrap scenes are included in the player build.
+        // They are deliberately excluded from MainScenesBundle.
+        List<string> missingPlayerOnlyScenes = new List<string>();
+        List<EditorBuildSettingsScene> buildSettingsScenes =
+            new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+
+        foreach (string playerSceneName in PlayerOnlySceneNames)
+        {
+            string playerScenePath;
+            if (!scenesByName.TryGetValue(playerSceneName, out playerScenePath))
+            {
+                missingPlayerOnlyScenes.Add(playerSceneName);
+                continue;
+            }
+
+            bool alreadyInBuildSettings = buildSettingsScenes.Exists(
+                scene => string.Equals(scene.path, playerScenePath, StringComparison.OrdinalIgnoreCase));
+
+            if (!alreadyInBuildSettings)
+                buildSettingsScenes.Add(new EditorBuildSettingsScene(playerScenePath, true));
+        }
+
+        if (missingPlayerOnlyScenes.Count > 0)
+        {
+            throw new BuildFailedException(
+                "Required player-only scenes were not found in Assets: " +
+                string.Join(", ", missingPlayerOnlyScenes.ToArray()));
+        }
+
+        EditorBuildSettings.scenes = buildSettingsScenes.ToArray();
+
         List<AssetBundleBuild> builds = new List<AssetBundleBuild>();
         List<string> includedPaths = new List<string>();
         List<string> missingNames = new List<string>();
@@ -167,7 +199,7 @@ public static class SceneBundleMaker
             "Target: " + target,
             "Output directory: " + Path.GetFullPath(outputDirectory),
             "Included scenes: " + includedPaths.Count,
-            "Player-only scenes (must be in Build Settings): " + string.Join(", ", PlayerOnlySceneNames),
+            "Player-only scenes (automatically added to Build Settings): " + string.Join(", ", PlayerOnlySceneNames),
             ""
         }.Concat(includedPaths).Concat(new[]
         {
