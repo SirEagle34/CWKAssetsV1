@@ -372,6 +372,10 @@ public class DWGame : Singleton<DWGame>
 
 	public PlayerState.CanPlayResult CanPlay(PlayerType player, CreatureItem creature)
 	{
+		if (Passive_FrostcrownAvalancheetah.IsHandFrozen(MasterBoardState.GetPlayerState(player)))
+		{
+			return PlayerState.CanPlayResult.CardBlocked;
+		}
 		if (InDeploymentPhase())
 		{
 			return PlayerState.CanPlayResult.CanPlay;
