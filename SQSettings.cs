@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using MiniJSON;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class SQSettings
 {
@@ -188,21 +187,18 @@ public class SQSettings
             sceneValue != null)
         {
             string configuredName = Convert.ToString(sceneValue);
-            if (!string.IsNullOrEmpty(configuredName) && Application.CanStreamedLevelBeLoaded(configuredName))
+            if (!string.IsNullOrEmpty(configuredName))
                 return configuredName;
 
-            // An explicit mode-specific scene must not fall back to the other mode's scene.
-            Debug.LogError("[SQSettings] Configured scene '" + configuredName + "' for key '" +
-                sceneKey + "' is missing from Build Settings for mode '" + selectedModeId + "'.");
-            return string.Empty;
+            // An explicit but empty mode-specific value must not fall back to another mode.
         }
 
         // Keys absent from the mode configuration may intentionally use shared legacy scenes
         // (for example BootVideoScene, AssetBundleDownloadScene, and ChooseGame).
-        if (!string.IsNullOrEmpty(fallback) && Application.CanStreamedLevelBeLoaded(fallback))
+        if (!string.IsNullOrEmpty(fallback))
             return fallback;
 
-        Debug.LogError("[SQSettings] No valid scene is configured for key '" + sceneKey +
+        Debug.LogError("[SQSettings] No scene is configured for key '" + sceneKey +
             "' in mode '" + selectedModeId + "'.");
         return string.Empty;
     }
