@@ -154,8 +154,43 @@ public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 			return;
 		}
 
-		Singleton<KFFAssetBundleManager>.Instance.StartCoroutine(
-			LoadSceneFromBundleCoroutine(scene, targetScene));
+		KFFAssetBundleManager coroutineHost = Singleton<KFFAssetBundleManager>.Instance;
+		if (coroutineHost == null)
+		{
+			Debug.LogError("[SceneFlowManager] KFFAssetBundleManager is not available.");
+			return;
+		}
+
+		if (IsPlayerOnlyScene(scene))
+		{
+			coroutineHost.StartCoroutine(LoadPlayerSceneCoroutine(scene, targetScene));
+			return;
+		}
+
+		coroutineHost.StartCoroutine(LoadSceneFromBundleCoroutine(scene, targetScene));
+	}
+
+	private bool IsPlayerOnlyScene(Scene scene)
+	{
+		return scene == Scene.BootVideoScene ||
+			scene == Scene.AssetBundleDownload ||
+			scene == Scene.ChooseGame;
+	}
+
+	private IEnumerator LoadPlayerSceneCoroutine(Scene destination, string sceneName)
+	{
+		if (!Application.CanStreamedLevelBeLoaded(sceneName))
+		{
+			Debug.LogError("[SceneFlowManager] Player-only scene '" + sceneName +
+				"' is not included in Build Settings. Add it to Scenes In Build.");
+			yield break;
+		}
+
+		CommitSceneTransition(destination);
+		AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+		if (operation == null)
+			Debug.LogError("[SceneFlowManager] Could not load player scene: " + sceneName);
+		yield break;
 	}
 
 	private IEnumerator LoadSceneFromBundleCoroutine(Scene destination, string sceneName)
