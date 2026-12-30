@@ -15,16 +15,21 @@ public static class SceneBundleMaker
 
     // These names are intentionally explicit: unrelated test or editor scenes
     // must not accidentally be included in the production scene bundle.
-    private static readonly string[] SceneNames =
+    // Startup and bootstrap/navigation scenes must stay in the player (Build Settings).
+    private static readonly string[] PlayerOnlySceneNames =
     {
         "StartupScene",
-        "VersionCheckScene",
         "BootVideoScene",
+        "AssetBundleDownloadScene",
+        "ChooseGame"
+    };
+
+    private static readonly string[] SceneNames =
+    {        "VersionCheckScene",
         "FrontEndScene",
         "BattleScene",
         "ClanBattleScene",
         "ConnectScene",
-        "AssetBundleDownloadScene",
         "AppReloadScene",
         "login",
 
@@ -88,6 +93,20 @@ public static class SceneBundleMaker
                 scenesByName.Add(sceneName, path);
         }
 
+        // Remove stale MainScenesBundle assignments first. This is important when a scene
+        // is moved back to Build Settings and removed from the bundle allow-list.
+        foreach (string guid in guids)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            AssetImporter existingImporter = AssetImporter.GetAtPath(path);
+            if (existingImporter != null &&
+                string.Equals(existingImporter.assetBundleName, BundleName, StringComparison.OrdinalIgnoreCase))
+            {
+                existingImporter.assetBundleName = string.Empty;
+                existingImporter.assetBundleVariant = string.Empty;
+            }
+        }
+
         List<AssetBundleBuild> builds = new List<AssetBundleBuild>();
         List<string> includedPaths = new List<string>();
         List<string> missingNames = new List<string>();
@@ -147,6 +166,7 @@ public static class SceneBundleMaker
             "Target: " + target,
             "Output directory: " + Path.GetFullPath(outputDirectory),
             "Included scenes: " + includedPaths.Count,
+            "Player-only scenes (must be in Build Settings): " + string.Join(", ", PlayerOnlySceneNames),
             ""
         }.Concat(includedPaths).Concat(new[]
         {
