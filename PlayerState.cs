@@ -473,7 +473,7 @@ public class PlayerState
 
 	public void DrawHeroCard()
 	{
-		if (DrawPile.Count <= 0)
+		if (Passive_FrostcrownAvalancheetah.IsDrawBlocked(this) || DrawPile.Count <= 0)
 		{
 			return;
 		}
@@ -968,6 +968,10 @@ public class PlayerState
 
 	public bool CanDeploy(CreatureItem Item, bool ignoreForbidden = false)
 	{
+		if (Passive_FrostcrownAvalancheetah.IsHandFrozen(this))
+		{
+			return false;
+		}
 		if (!ignoreForbidden && Type == PlayerType.Opponent && !Singleton<PlayerInfoScript>.Instance.StateData.MultiplayerMode && DetachedSingleton<CustomAIManager>.Instance.IsCreatureForbidden(Item))
 		{
 			return false;
@@ -989,6 +993,10 @@ public class PlayerState
 
 	public CanPlayResult CanPlay(CardData card, PlayerType WhichPlayer = null, int LaneIndex = -1, bool ignoreForbidden = false)
 	{
+		if (Passive_FrostcrownAvalancheetah.IsHandFrozen(this))
+		{
+			return CanPlayResult.CardBlocked;
+		}
 		if (!ignoreForbidden && Type == PlayerType.Opponent && !Singleton<PlayerInfoScript>.Instance.StateData.MultiplayerMode && DetachedSingleton<CustomAIManager>.Instance.IsCardForbidden(card))
 		{
 			return CanPlayResult.AIForbidden;
