@@ -25,7 +25,8 @@ public static class SceneBundleMaker
     };
 
     private static readonly string[] SceneNames =
-    {        "VersionCheckScene",
+    {
+        "VersionCheckScene",
         "FrontEndScene",
         "BattleScene",
         "ClanBattleScene",
