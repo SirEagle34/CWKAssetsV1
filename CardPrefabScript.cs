@@ -1795,7 +1795,7 @@ public class CardPrefabScript : UIStreamingGridListItem
 		mNextDimCheck = Time.unscaledTime + 0.25f;
 		PlayerState playerState = Singleton<DWGame>.Instance.CurrentBoardState.GetPlayerState(PlayerType.User);
 		PlayerState opponentState = Singleton<DWGame>.Instance.CurrentBoardState.GetPlayerState(PlayerType.Opponent);
-		bool pushBlocked = mCard.PushRequiresTwoCreatures &&
+		bool pushBlocked = mCard != null && mCard.PushRequiresTwoCreatures &&
 			(playerState == null || opponentState == null || playerState.GetCreatureCount() < 2 || opponentState.GetCreatureCount() < 2);
 		bool flag = (mCard != null && ((mCard.ShapeShift && !ShapeShiftCinematic.CanShiftNow(mCard)) || (mCard.Clone && !CloneCinematic.CanCloneNow(mCard)) || ((mCard.Graveyard || mCard.RandomGraveyard) && !GraveyardCinematic.AnyFallen()) || pushBlocked || CardBlocklist.IsBlocked(mCard))) || (Mode == CardMode.Opponent && Passive_FrostcrownAvalancheetah.IsHandFrozen(Singleton<DWGame>.Instance.CurrentBoardState.GetPlayerState(PlayerType.Opponent)));
 		if (flag == mShapeShiftDimmed)
