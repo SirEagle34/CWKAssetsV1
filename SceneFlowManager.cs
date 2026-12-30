@@ -16,7 +16,8 @@ public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 		Battle = 6,
 		SceneCount = 7,
 		None = 8,
-		ChooseGame = 9
+		ChooseGame = 9,
+		ClanBattle = 10
 	}
 
 	public enum ReturnLocation
@@ -28,9 +29,9 @@ public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 		Pvp = 4
 	}
 
-	private string[] mSceneMap = new string[10];
+	private string[] mSceneMap = new string[11];
 
-	private string[] mLowResSceneMap = new string[10];
+	private string[] mLowResSceneMap = new string[11];
 
 	private Scene mPreviousScene = Scene.None;
 
@@ -48,6 +49,7 @@ public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 		mSceneMap[5] = "FrontEndScene";
 		mSceneMap[6] = "BattleScene";
 		mSceneMap[9] = "ChooseGame";
+		mSceneMap[10] = "ClanBattleScene";
 		mLowResSceneMap[0] = "low_LoadingScreen";
 		mLowResSceneMap[1] = string.Empty;
 		mLowResSceneMap[2] = "low_VersionCheckScene";
@@ -58,6 +60,7 @@ public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 		mLowResSceneMap[7] = string.Empty;
 		mLowResSceneMap[8] = string.Empty;
 		mLowResSceneMap[9] = string.Empty;
+		mLowResSceneMap[10] = string.Empty;
 
 
 		// Apply the selected game's scene names while preserving legacy fallback scenes.
@@ -66,6 +69,7 @@ public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 		mSceneMap[4] = SQSettings.GetConfiguredSceneName("connect", mSceneMap[4]);
 		mSceneMap[5] = SQSettings.GetConfiguredSceneName("frontend", mSceneMap[5]);
 		mSceneMap[6] = SQSettings.GetConfiguredSceneName("battle", mSceneMap[6]);
+		mSceneMap[10] = SQSettings.GetConfiguredSceneName("clan_battle", mSceneMap[10]);
 
 
 		// CWK 002 does not use the legacy low-resolution scene names.
@@ -93,6 +97,8 @@ public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 
 	public void LoadFrontEndScene(ReturnLocation locationToReturnTo = ReturnLocation.Town)
 	{
+		OlympicBattleData.Clear();
+		ClanDuelBattleData.Clear();
 		mReturnLocation = locationToReturnTo;
 		LoadScene(Scene.FrontEnd);
 	}
@@ -105,6 +111,11 @@ public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 			Singleton<PVPPrepScreenController>.Instance.matchFound = false;
 		}
 		LoadScene(Scene.Battle);
+	}
+
+	public void LoadClanBattleScene()
+	{
+		LoadScene(Scene.ClanBattle);
 	}
 
 	public void LoadVersionCheckScene()
@@ -205,6 +216,10 @@ public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 			sceneKey = "battle";
 			result = "BattleScene";
 			break;
+		case Scene.ClanBattle:
+			sceneKey = "clan_battle";
+			result = "ClanBattleScene";
+			break;
 		}
 
 		// Use a mode-independent fallback so scene names from the previous mode cannot leak through.
@@ -233,7 +248,7 @@ public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 
 	public bool InBattleScene()
 	{
-		return mCurrentScene == Scene.Battle;
+		return mCurrentScene == Scene.Battle || mCurrentScene == Scene.ClanBattle;
 	}
 
 	public bool InFrontEnd()
