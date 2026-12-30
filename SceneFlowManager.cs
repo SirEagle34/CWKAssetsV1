@@ -154,7 +154,8 @@ public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 			return;
 		}
 
-		Singleton<KFFAssetBundleManager>.Instance.StartCoroutine(LoadSceneFromBundleCoroutine(scene, targetScene));
+		Singleton<KFFAssetBundleManager>.Instance.Singleton<KFFAssetBundleManager>.Instance.StartCoroutine(
+			LoadSceneFromBundleCoroutine(scene, targetScene));
 	}
 
 	private IEnumerator LoadSceneFromBundleCoroutine(Scene destination, string sceneName)
@@ -173,7 +174,7 @@ public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 				{
 					loaded = success;
 					error = err;
-				}));
+				});
 			if (!loaded)
 			{
 				Debug.LogError("[SceneFlowManager] Could not load MainScenesBundle: " + error);
