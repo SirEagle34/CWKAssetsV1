@@ -12,7 +12,6 @@ public static class SceneBundleMaker
 {
     private const string BundleName = "MainScenesBundle";
     private const string OutputRoot = "AssetBundles";
-    private const string PlatformFolder = "Android";
 
     // These names are intentionally explicit: unrelated test or editor scenes
     // must not accidentally be included in the production scene bundle.
@@ -49,14 +48,33 @@ public static class SceneBundleMaker
     [MenuItem("Tools/CWK/Build/Build Scene Bundle (Android)")]
     public static void BuildAndroidSceneBundle()
     {
-        BuildTarget target = BuildTarget.Android;
-        string outputDirectory = Path.Combine(OutputRoot, PlatformFolder);
+        BuildSceneBundle(BuildTarget.Android, BuildTargetGroup.Android, "Android");
+    }
 
-        if (!EditorUserBuildSettings.SwitchActiveBuildTarget(
-            BuildTargetGroup.Android, target))
+    [MenuItem("Tools/CWK/Build/Build Scene Bundle (Windows 64-bit)")]
+    public static void BuildWindowsSceneBundle()
+    {
+        BuildSceneBundle(BuildTarget.StandaloneWindows64, BuildTargetGroup.Standalone, "Windows");
+    }
+
+    [MenuItem("Tools/CWK/Build/Build Scene Bundle (iOS)")]
+    public static void BuildIOSSceneBundle()
+    {
+        BuildSceneBundle(BuildTarget.iOS, BuildTargetGroup.iOS, "iOS");
+    }
+
+    private static void BuildSceneBundle(
+        BuildTarget target,
+        BuildTargetGroup targetGroup,
+        string platformFolder)
+    {
+        if (!EditorUserBuildSettings.SwitchActiveBuildTarget(targetGroup, target))
         {
-            throw new BuildFailedException("Could not switch the active build target to Android.");
+            throw new BuildFailedException(
+                "Could not switch the active build target to " + target + ".");
         }
+
+        string outputDirectory = Path.Combine(OutputRoot, platformFolder);
 
         string[] guids = AssetDatabase.FindAssets("t:Scene", new[] { "Assets" });
         Dictionary<string, string> scenesByName =
@@ -97,7 +115,8 @@ public static class SceneBundleMaker
         AssetDatabase.Refresh();
 
         if (includedPaths.Count == 0)
-            throw new BuildFailedException("No configured scenes were found. Scene bundle was not built.");
+            throw new BuildFailedException(
+                "No configured scenes were found. Scene bundle was not built.");
 
         if (!Directory.Exists(outputDirectory))
             Directory.CreateDirectory(outputDirectory);
@@ -118,13 +137,15 @@ public static class SceneBundleMaker
             target);
 
         if (manifest == null)
-            throw new BuildFailedException("BuildPipeline.BuildAssetBundles returned null.");
+            throw new BuildFailedException(
+                "BuildPipeline.BuildAssetBundles returned null for " + target + ".");
 
         string reportPath = Path.Combine(outputDirectory, "scene_bundle_report.txt");
         File.WriteAllLines(reportPath, new[]
         {
             "Bundle: " + BundleName,
             "Target: " + target,
+            "Output directory: " + Path.GetFullPath(outputDirectory),
             "Included scenes: " + includedPaths.Count,
             ""
         }.Concat(includedPaths).Concat(new[]
@@ -135,12 +156,13 @@ public static class SceneBundleMaker
 
         AssetDatabase.Refresh();
 
-        Debug.Log("[SceneBundleMaker] Built " + BundleName + " for Android. Included " +
-            includedPaths.Count + " scenes. Output: " + Path.GetFullPath(outputDirectory));
+        Debug.Log("[SceneBundleMaker] Built " + BundleName + " for " + target +
+            ". Included " + includedPaths.Count + " scenes. Output: " +
+            Path.GetFullPath(outputDirectory));
 
         if (missingNames.Count > 0)
-            Debug.LogWarning("[SceneBundleMaker] These configured scenes were not found and were skipped: " +
-                string.Join(", ", missingNames.ToArray()));
+            Debug.LogWarning("[SceneBundleMaker] These configured scenes were not found " +
+                "and were skipped: " + string.Join(", ", missingNames.ToArray()));
     }
 
     [MenuItem("Tools/CWK/Build/Clear Scene Bundle Assignments")]
