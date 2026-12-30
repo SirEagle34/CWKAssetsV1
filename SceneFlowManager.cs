@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using System.Collections;
 
 public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 {
@@ -145,22 +146,73 @@ public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 
 	private void LoadScene(Scene scene, bool bypass = false)
 	{
-		// Resolve and validate the destination before changing flow state.
 		string targetScene = GetNameFromScene(bypass ? scene : Scene.Loading);
-		if (string.IsNullOrEmpty(targetScene) || !Application.CanStreamedLevelBeLoaded(targetScene))
+		if (string.IsNullOrEmpty(targetScene))
 		{
-			Debug.LogError("[SceneFlowManager] Refusing to load an invalid scene for " +
-				scene + " in mode " + SQSettings.GAME_MODE_ID + ". Resolved scene: '" +
-				(targetScene ?? string.Empty) + "'. Check server_settings.json and Build Settings.");
+			Debug.LogError("[SceneFlowManager] No scene configured for " + scene +
+				" in mode " + SQSettings.GAME_MODE_ID + ".");
 			return;
 		}
 
+		StartCoroutine(LoadSceneFromBundleCoroutine(scene, targetScene));
+	}
+
+	private IEnumerator LoadSceneFromBundleCoroutine(Scene destination, string sceneName)
+	{
+		KFFAssetBundleManager bundleManager = Singleton<KFFAssetBundleManager>.Instance;
+		AssetBundle scenesBundle = bundleManager.GetAssetBundleByName(SLOTResourceManager.MainScenesBundle);
+
+		if (scenesBundle == null)
+		{
+			bool loaded = false;
+			string error = null;
+			yield return StartCoroutine(bundleManager.LoadAssetBundleCoroutine(
+				SQSettings.CDN_URL,
+				SLOTResourceManager.MainScenesBundle,
+				delegate(bool success, string err, AssetBundle bundle)
+				{
+					loaded = success;
+					error = err;
+				}));
+			if (!loaded)
+			{
+				Debug.LogError("[SceneFlowManager] Could not load MainScenesBundle: " + error);
+				if (Application.CanStreamedLevelBeLoaded(sceneName))
+				{
+					CommitSceneTransition(destination);
+					SceneManager.LoadSceneAsync(sceneName);
+				}
+				yield break;
+			}
+			scenesBundle = bundleManager.GetAssetBundleByName(SLOTResourceManager.MainScenesBundle);
+		}
+
+		string scenePath = bundleManager.GetScenePath(sceneName);
+		if (string.IsNullOrEmpty(scenePath))
+		{
+			Debug.LogError("[SceneFlowManager] Scene '" + sceneName +
+				"' was not found in MainScenesBundle.");
+			if (Application.CanStreamedLevelBeLoaded(sceneName))
+			{
+				CommitSceneTransition(destination);
+				SceneManager.LoadSceneAsync(sceneName);
+			}
+			yield break;
+		}
+
+		CommitSceneTransition(destination);
+		AsyncOperation operation = SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Single);
+		if (operation == null)
+			Debug.LogError("[SceneFlowManager] LoadSceneAsync returned null for " + scenePath);
+	}
+
+	private void CommitSceneTransition(Scene destination)
+	{
 		mPreviousScene = mCurrentScene;
-		mCurrentScene = scene;
+		mCurrentScene = destination;
 		MenuStackManager.ClearStack();
 		UICamera.ForceUnlockInput();
 		DoManualAnimationCleanup();
-		SceneManager.LoadScene(targetScene);
 	}
 
 	public void OnLoadingScreenLoaded()
