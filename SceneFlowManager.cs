@@ -154,7 +154,7 @@ public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 			return;
 		}
 
-		Singleton<KFFAssetBundleManager>.Instance.Singleton<KFFAssetBundleManager>.Instance.StartCoroutine(
+		Singleton<KFFAssetBundleManager>.Instance.StartCoroutine(
 			LoadSceneFromBundleCoroutine(scene, targetScene));
 	}
 
@@ -167,7 +167,7 @@ public class SceneFlowManager : DetachedSingleton<SceneFlowManager>
 		{
 			bool loaded = false;
 			string error = null;
-			yield return bundleManager.StartCoroutine(bundleManager.LoadAssetBundleCoroutine(
+			yield return bundleManager.LoadAssetBundleCoroutine(
 				SQSettings.CDN_URL,
 				SLOTResourceManager.MainScenesBundle,
 				delegate(bool success, string err, AssetBundle bundle)
