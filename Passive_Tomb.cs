@@ -16,8 +16,8 @@ public class Passive_Tomb : AbilityState
             return false;
         }
 
-        ApplyTimedStatusByName(Message.Creature, "ManaBleed", 1f, Val1);
-        ApplyTimedStatusByName(Message.Creature, "FortifyDEF", 1f, Val2);
+        ApplyStatus(Message.Creature, StatusEnum.ManaBleed, base.Val1);
+        ApplyStatus(Message.Creature, StatusEnum.FortifyDEF, base.Val2);
         return true;
     }
 }
