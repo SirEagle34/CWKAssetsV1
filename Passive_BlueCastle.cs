@@ -9,7 +9,7 @@ public class Passive_BlueCastle : AbilityState
 
         if (Message.Action == GameEvent.CREATURE_DEPLOYED && Message.Creature == Owner)
         {
-            ApplyTimedStatusByName(Owner, "Brilliant", 1f, Val1);
+            ApplyStatus(Owner, StatusEnum.Brilliant, base.Val1);
             return true;
         }
 
@@ -26,8 +26,8 @@ public class Passive_BlueCastle : AbilityState
             return false;
         }
 
-        ApplyTimedStatusByName(Message.Creature, "Brilliant", 1f, Val2);
-        ApplyTimedStatusByName(Message.Creature, "FortifyRES", 1f, Val3);
+        ApplyStatus(Message.Creature, StatusEnum.Brilliant, base.Val2);
+        ApplyStatus(Message.Creature, StatusEnum.FortifyRES, base.Val3);
         return true;
     }
 }
