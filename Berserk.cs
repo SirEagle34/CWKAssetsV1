@@ -4,7 +4,7 @@ public class Berserk : StatusState
     {
         if (base.Target == null || base.Target.HP <= 0 ||
             Message.Action != GameEvent.START_TURN ||
-            Message.WhichPlayer != base.Target.Owner)
+            Message.WhichPlayer != base.Target.Owner.Opponent)
         {
             return;
         }
