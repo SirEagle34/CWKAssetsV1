@@ -34,7 +34,7 @@ public class Passive_RedParthenon : AbilityState
 
             if (creature.Data.Form.Faction == CreatureFaction.Red)
             {
-                ApplyStatusByName(creature, "PermBurstSTR", Val1);
+                ApplyStatus(creature, StatusEnum.PermBurstSTR, base.Val1);
             }
         }
 
