@@ -8,8 +8,8 @@ public class Passive_SunPyramid : AbilityState
             return false;
         }
 
-        ApplyTimedStatusByName(Owner, "Madness", 1f, Val1);
-        ApplyTimedStatusByName(Owner, "Heroic", 1f, Val2);
+        ApplyStatus(Owner, StatusEnum.Madness, base.Val1);
+        ApplyStatus(Owner, StatusEnum.Heroic, base.Val2);
         return true;
     }
 }
