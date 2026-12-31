@@ -15,8 +15,8 @@ public class Passive_HotVolcano : AbilityState
                 continue;
             }
 
-            ApplyTimedStatusByName(lane.Creature, "Napalm", 1f, Val1);
-            ApplyStatusByName(lane.Creature, "Burned", Val2Pct);
+            ApplyStatus(lane.Creature, StatusEnum.Napalm, base.Val1);
+            ApplyStatus(lane.Creature, StatusEnum.Burned, base.Val2Pct);
         }
 
         return true;
