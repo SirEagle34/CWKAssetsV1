@@ -12,11 +12,11 @@ public class Passive_CyanParthenon : AbilityState
         {
             if (lane.Creature != null)
             {
-                ApplyTimedStatusByName(lane.Creature, "BreakDEF", 1f, Val1);
+                ApplyStatus(lane.Creature, StatusEnum.BreakDEF, base.Val1);
             }
         }
 
-        ApplyTimedStatusByName(Owner, "FortifyRES", 1f, Val2);
+        ApplyStatus(Owner, StatusEnum.FortifyRES, base.Val2);
         return true;
     }
 }
