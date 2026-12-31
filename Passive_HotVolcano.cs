@@ -8,14 +8,15 @@ public class Passive_HotVolcano : AbilityState
             return false;
         }
 
-        ApplyTimedStatusByName(Owner, "Napalm", 1f, Val1);
-
         foreach (LaneState lane in Owner.Owner.Opponent.Lanes)
         {
-            if (lane.Creature != null)
+            if (lane.Creature == null)
             {
-                ApplyStatusByName(lane.Creature, "Burned", Val2Pct);
+                continue;
             }
+
+            ApplyTimedStatusByName(lane.Creature, "Napalm", 1f, Val1);
+            ApplyStatusByName(lane.Creature, "Burned", Val2Pct);
         }
 
         return true;
